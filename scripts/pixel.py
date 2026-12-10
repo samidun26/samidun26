@@ -14,6 +14,7 @@ PAL = {
     "B": "#3d72dc", "b": "#2a50a0",  # tunic
     "L": "#7b4b26", "Y": "#f4c542",  # belt, gold
     "P": "#3a3552",  # trousers
+    "I": "#2f8fb0", "g": "#4a4f5c", "p": "#f49a9a",  # iris, gauntlet, blush
     "O": "#6b4428", "o": "#4a2d18",  # boots / wood
     "M": "#b9c6d8", "G": "#c99a2e",  # blade, hilt
     "V": "#8f5bd6", "v": "#c09cf5", "U": "#6a3fb0",  # slime
@@ -31,8 +32,8 @@ _HEAD = [
     "...KHHHhhHHHK...",
     "..KHHHHHHHHHHK..",
     ".KHHHHHHHSSSSK..",
-    "..KHHHHHSSSKSK..",
-    ".KHHHHHSSSSKSK..",
+    "..KHHHHHSSKKSK..",
+    ".KHHHHHSSSWISK..",
     "..KHHHHSSSSSSK..",
     "...KKHHSSSsSK...",
 ]
@@ -113,13 +114,13 @@ def _victory(p=6):
     # the hand that was held out front is now up on the hilt
     pts.update({(11, p + 12): "B", (12, p + 12): "B"})
     # happy closed eyes
-    pts.update({(11, p + 5): "K", (10, p + 6): "K", (11, p + 6): "S", (12, p + 6): "K"})
+    pts.update({(10, p + 5): "S", (11, p + 5): "K", (10, p + 6): "K", (11, p + 6): "S", (12, p + 6): "K"})
     return _set(base, pts)
 
 
 HERO_VICTORY = _victory()
 HERO_SIT = _HEAD + _BODY + _LEGS_SIT
-HERO_SIT_SLEEP = _set(HERO_SIT, {(11, 5): "S", (11, 6): "K", (10, 6): "K", (12, 6): "K"})
+HERO_SIT_SLEEP = _set(HERO_SIT, {(10, 5): "S", (11, 5): "S", (11, 6): "K", (10, 6): "K", (12, 6): "K"})
 
 PORTRAIT = [
     ".....KKKKKK.....",
@@ -129,18 +130,18 @@ PORTRAIT = [
     ".KHHHHHHHHHHHHK.",
     "KHHHHSHHHHHSHHHK",
     "KHHHSSSHHHSSSHHK",
-    "KHHSSSSSSSSSSSHK",
-    ".KSSKKSSSSKKSSK.",
-    ".KSSKWSSSSKWSSK.",
-    ".KsSSSSSSSSSSsK.",
+    "KHHKKKSSSSKKKHHK",
+    ".KSKWISSSSKWISK.",
+    ".KSKIISSSSKIISK.",
+    ".KpSSSSSSSSSSpK.",
     "..KSSSSssSSSSK..",
     "...KSSSSSSSSK...",
     "....KKSSSSKK....",
     "..KKrRRRRRRrKK..",
     ".KrRRRRRRRRRRrK.",
 ]
-PORTRAIT_BLINK = _set(PORTRAIT, {(4, 8): "S", (5, 8): "S", (10, 8): "S", (11, 8): "S",
-                                  (5, 9): "K", (11, 9): "K"})
+PORTRAIT_BLINK = _set(PORTRAIT, {(x, y): ("K" if y == 9 else "S")
+                                  for x in (3, 4, 5, 10, 11, 12) for y in (7, 8, 9)})
 
 # ------------------------------------------------------------- others ---
 
@@ -529,3 +530,156 @@ def svg_doc(w, h, body, title, desc, defs="", style=""):
             f'role="img" aria-labelledby="t d" shape-rendering="crispEdges">'
             f'<title id="t">{title}</title><desc id="d">{desc}</desc>'
             f'<defs>{defs}</defs>{style}{body}</svg>\n')
+
+
+# ------------------------------------------------------------ the party ---
+# Each character shares the sprite keys above and swaps colours with its own
+# palette, so the same body template can be a tunic, a robe or a jacket.
+
+MAGE_PAL = dict(PAL, H="#ff6fae", h="#ffb3d4", R="#f4f2ff", r="#c9c6e8",
+                B="#7a5ad8", b="#5b3fb5", I="#7a3fd0", O="#4a2d6b", N="#8a5a2b")
+BRAWL_PAL = dict(PAL, H="#3fbf7f", h="#86e3b0", R="#3a3a48", r="#26262f",
+                 B="#f08a24", b="#c0651a", P="#2d2f45", I="#c0651a", L="#3a3a48")
+BOSS_PAL = dict(PAL, R="#e2412b")
+
+_HEAD_MAGE = [
+    "......KKKKK.....",
+    "....KKHHhHHK....",
+    "...KHHHhhHHHK...",
+    ".WWHHHHHHHHHHK..",
+    "KWWKHHHHHSSSSK..",
+    "KHHKHHHHSSKKSK..",
+    "KHHKHHHSSSWISK..",
+    "KHHKKHHSSpSSSK..",
+    "KHHK.KKSSsSSK...",
+]
+_BODY_MAGE = [
+    "KHHK.KRRRRRRK...",
+    "KHHK.KRRRRRRK...",
+    ".KHKKBBBBBBBBK..",
+    "..K.KBBBBBBSSK..",
+    "....KBBBYBBBK...",
+    "....KbBBBBBbK...",
+]
+_LEGS_MAGE = [
+    "...KBBBBBBBBK...",
+    "...KbBBBBBBbK...",
+    "...KKKKKKKKKK...",
+    ".....KOK.KOK....",
+    ".....KKK.KKK....",
+]
+_LEGS_MAGE_STRIDE = [
+    "...KBBBBBBBBK...",
+    "..KbBBBBBBBBbK..",
+    "..KKKKKKKKKKKK..",
+    "...KOK....KOK...",
+    "...KKK....KKK...",
+]
+
+
+def _staff(rows, top, hand=12):
+    """A wooden staff held out in front, with a gold star on top."""
+    rows = _pad(rows, 18)
+    pts = {(15, top): "Y", (14, top + 1): "Y", (15, top + 1): "W", (16, top + 1): "Y",
+           (15, top + 2): "Y", (13, hand): "S", (14, hand): "S"}
+    for y in range(top + 3, min(len(rows), top + 17)):
+        pts[(15, y)] = "N"
+    return _set(rows, pts)
+
+
+MAGE_IDLE = _staff(_HEAD_MAGE + _BODY_MAGE + _LEGS_MAGE, 3)
+MAGE_STRIDE = _staff(_HEAD_MAGE + _BODY_MAGE + _LEGS_MAGE_STRIDE, 3)
+MAGE_PASS = _staff(_HEAD_MAGE + _BODY_MAGE + _LEGS_MAGE, 4)
+MAGE_CAST = _staff(["." * 16] * 4 + _HEAD_MAGE + _BODY_MAGE + _LEGS_MAGE, 0, hand=16)
+MAGE_VICTORY = _set(MAGE_CAST, {(10, 9): "S", (11, 9): "K", (10, 10): "K", (11, 10): "S",
+                                (12, 10): "K"})
+MAGE_SIT = _staff(_HEAD_MAGE + _BODY_MAGE + [
+    "...KBBBBBBBBBK..",
+    "...KKKKKKKKKOOK.",
+    ".............KK.",
+], 1)
+
+_HEAD_BRAWL = [
+    "...K..K.K.......",
+    "..KHK.KHKK......",
+    "..KHHKHHHHKK....",
+    ".KHHHHHHHHHHK...",
+    "WWKWWWWWWWWWWK..",
+    ".WKHHHHHSSKKSK..",
+    "..KHHHHSSSWISK..",
+    "..KHHHHSSSSSSK..",
+    "...KKHHSSsSSK...",
+]
+_BODY_BRAWL = [
+    "....KKrRRRRRK...",
+    "..KrrRRRRRRRK...",
+    ".KrrKBBBBBBBBK..",
+    ".KrK.KBBBBBggK..",
+    "..K..KLLLLLLK...",
+    ".....KbBBBBbK...",
+]
+BRAWL_IDLE = _HEAD_BRAWL + _BODY_BRAWL + _LEGS_IDLE
+BRAWL_STRIDE = _HEAD_BRAWL + _BODY_BRAWL + _LEGS_STRIDE
+BRAWL_PASS = _HEAD_BRAWL + _BODY_BRAWL + _LEGS_PASS
+BRAWL_PUNCH = _pad(_HEAD_BRAWL, 20) + [
+    "....KKrRRRRRK.......",
+    "..KrrRRRRRRRK...KKK.",
+    ".KrrKBBBBBBBBBBKgggK",
+    ".KrK.KBBBBBBBBBKgggK",
+    "..K..KLLLLLLK...KKK.",
+    ".....KbBBBBbK.......",
+] + _pad(_LEGS_STRIDE, 20)
+
+
+def _brawl_victory():
+    """A fist pump beside the head."""
+    base = _pad(BRAWL_IDLE, 19)
+    pts = {}
+    for x in (14, 15, 16, 17):
+        pts[(x, 2)] = "K"
+        pts[(x, 6)] = "K"
+    for y in (3, 4, 5):
+        pts.update({(13, y): "K", (14, y): "g", (15, y): "g", (16, y): "g", (17, y): "g", (18, y): "K"})
+    pts[(15, 3)] = "W"
+    for y in range(7, 11):
+        pts.update({(14, y): "B", (15, y): "b", (16, y): "K"})
+    pts.update({(11, 12): "B", (12, 12): "B"})
+    pts.update({(10, 5): "S", (11, 5): "K", (10, 6): "K", (11, 6): "S", (12, 6): "K"})
+    return _set(base, pts)
+
+
+BRAWL_VICTORY = _brawl_victory()
+BRAWL_SIT = _HEAD_BRAWL + _BODY_BRAWL + _LEGS_SIT
+
+BOSS = [
+    "........K.KK.KK.K.......",
+    "........KYKYYKYKK.......",
+    "........KYYYYYYYK.......",
+    "........KYRYYYRYK.......",
+    "........KKKKKKKKK.......",
+    ".....KKKVVVVVVVVVKKK....",
+    "...KKVVVVVVVVVVVVVVVKK..",
+    "..KVVvvVVVVVVVVVVVVVVVK.",
+    ".KVVvWvVVVVVVVVVVVVVVVVK",
+    ".KVVvvVVVVVVVVVVVVVVVVVK",
+    "KVVVVVKKVVVVVVVVKKVVVVVK",
+    "KVVVVVVKKVVVVVVKKVVVVVVK",
+    "KVVVVVVKWKVVVVKWKVVVVVVK",
+    "KVVVVVVKKKVVVVKKKVVVVVVK",
+    "KVVVVVVVVVVVVVVVVVVVVVVK",
+    "KVVVVVVKKKKKKKKKKVVVVVVK",
+    "KVVVVVVKWKWKWKWKKVVVVVVK",
+    "KUUVVVVVKKKKKKKKVVVVVUUK",
+    "KUUUUVVVVVVVVVVVVVVUUUUK",
+    ".KKKKKKKKKKKKKKKKKKKKKK.",
+]
+
+CHARS = {
+    "hero": (PAL, {"idle": HERO_IDLE, "stride": HERO_STRIDE, "pass": HERO_PASS,
+                   "attack": HERO_ATTACK, "victory": HERO_VICTORY, "sit": HERO_SIT,
+                   "sleep": HERO_SIT_SLEEP}),
+    "mage": (MAGE_PAL, {"idle": MAGE_IDLE, "stride": MAGE_STRIDE, "pass": MAGE_PASS,
+                        "attack": MAGE_CAST, "victory": MAGE_VICTORY, "sit": MAGE_SIT}),
+    "brawler": (BRAWL_PAL, {"idle": BRAWL_IDLE, "stride": BRAWL_STRIDE, "pass": BRAWL_PASS,
+                            "attack": BRAWL_PUNCH, "victory": BRAWL_VICTORY, "sit": BRAWL_SIT}),
+}
