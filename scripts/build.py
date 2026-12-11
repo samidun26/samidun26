@@ -155,7 +155,7 @@ def banner():
 
     tw_ = text_width("SAMIDUN", 8)
     t_svg, _ = outlined_text("SAMIDUN", 8, (W - tw_) / 2, 30, GOLD, outline="#2a1840")
-    sub = "~ builder of small worlds ~"
+    sub = "~ software & UI/UX engineer ~"
     s_svg, _ = text(sub, 3, (W - text_width(sub, 3)) / 2, 106, "#cfc8ff", shadow=SHADOW)
     scenery += t_svg + s_svg
 
@@ -363,7 +363,7 @@ def banner():
 # ================================================================ dialog ===
 
 def dialog():
-    W, H = 1200, 270
+    W, H = 1200, 308
     tl = Timeline(6, "d")
     body = window(6, 6, W - 12, H - 12, s=4)
 
@@ -381,9 +381,10 @@ def dialog():
 
     lines = [
         "Oh! A traveler. Welcome to my corner of GitHub.",
-        "I build small game worlds that secretly teach",
-        "real skills: Morse code, ear training, focus.",
-        "And Mac & iPhone apps that stay out of the way.",
+        "I'm a software & UI/UX engineer at Taiwan Mobile.",
+        "Computer Science at BINUS, now on my MBA there.",
+        "I mix code with creative design to build things",
+        "that feel good to use. Even little game worlds.",
     ]
     x0, y0, lh, scale = 248, 92, 38, 3
     t = 0.7
@@ -467,29 +468,33 @@ def party():
 # ================================================================= chest ===
 
 ITEMS = [
-    ("Swift", "#f05138", "Native Mac and iPhone apps: ponyhub, Keebs, Duit."),
-    ("SwiftUI", "#3d8bff", "Every window, island and menu bar popover."),
+    ("React.js", "#61dafb", "Front-end apps at work, with solid API integration."),
+    ("JavaScript", "#f7df1e", "The language behind most of what I ship."),
     ("TypeScript", "#3178c6", "Keeps a 3D cartoon island from falling apart."),
+    ("TanStack Query", "#ff4154", "Data fetching, caching and sync, done right."),
+    ("CSS", "#7c8cff", "Pixel-perfect layouts. Yes, this is all CSS too."),
+    ("UI/UX Design", "#ff9ad5", "User flows, wireframes and polished screens."),
+    ("QA Automation", "#7ee787", "Find the bugs before the players do."),
+    ("Code Review", "#ffb86b", "A second pair of eyes on every pull request."),
+    ("SwiftUI", "#f05138", "Native Mac and iPhone apps: ponyhub, Keebs, Duit."),
     ("Three.js", "#e8e8e8", "WebGL worlds: Ballyhoo Island and Neon Highway."),
     ("Web Audio", "#ffb000", "Every sound synthesized live. No audio files."),
-    ("Tone.js", "#ff6ad5", "Drums, bass and arps locked to the scale."),
     ("Python", "#ffd43b", "Turns WhatsApp order chats into ledgers."),
-    ("Supabase", "#3ecf8e", "Shared collections with row-level security."),
-    ("Electron", "#9feaf9", "Focus Studio on the Mac desktop."),
+    ("Supabase", "#3ecf8e", "Databases with row-level security."),
     ("Claude Code", "#d97757", "Building partner. wa-ledger is a plugin for it."),
 ]
 
 
 def chest():
-    W, H, G = 1200, 290, 276
-    T = 14
+    W, H, G = 1200, 350, 336
+    T = 16
     tl = Timeline(T, "c")
     px = 5
     body = grass_line(W, G, 7)
 
     # chest
-    shut = tl.smooth([(0, (1,)), (2.55, (1,)), (2.56, (0,)), (11.6, (0,)), (11.61, (1,))], prop="opacity")
-    opened = tl.smooth([(2.55, (0,)), (2.56, (1,)), (11.2, (1,)), (11.6, (0,))], prop="opacity")
+    shut = tl.smooth([(0, (1,)), (2.55, (1,)), (2.56, (0,)), (15.2, (0,)), (15.21, (1,))], prop="opacity")
+    opened = tl.smooth([(2.55, (0,)), (2.56, (1,)), (14.8, (1,)), (15.2, (0,))], prop="opacity")
     cx = 250
     body += f'<g class="{shut}">{pixels(CHEST_SHUT, px, cx, G)}</g>'
     body += f'<g class="{opened}" opacity="0">{pixels(CHEST_OPEN, px, cx, G)}</g>'
@@ -503,27 +508,28 @@ def chest():
     body += f'<g transform="translate({cx + 22} {G - 40})"><g class="{rise}" opacity="0">{pixels(gem, 5, 0, 0)}</g></g>'
 
     # hero
-    hero = walker(tl, px, [(0, 2.2)], {"idle": [(2.2, 2.8), (4.8, 14)], "victory": [(2.8, 4.8)]})
-    fade = tl.smooth([(11.2, (1,)), (11.6, (0,)), (13.99, (0,)), (14, (1,))], prop="opacity")
-    xs = [(0, -100), (2.2, 150), (14, 150)]
+    hero = walker(tl, px, [(0, 2.2)], {"idle": [(2.2, 2.8), (4.8, 16)], "victory": [(2.8, 4.8)]})
+    fade = tl.smooth([(14.8, (1,)), (15.2, (0,)), (15.99, (0,)), (16, (1,))], prop="opacity")
+    xs = [(0, -100), (2.2, 150), (16, 150)]
     body += f'<g transform="translate(0 {G})"><g class="{fade}">' + mover(tl, xs, 150, hero) + "</g></g>"
 
     # inventory window
-    wx, wy, ww, wh = 440, 6, 750, 258
+    ROWS = (len(ITEMS) + 1) // 2
+    wx, wy, ww, wh = 440, 6, 750, 108 + ROWS * 30
     body += window(wx, wy, ww, wh)
     t, _ = text("INVENTORY", 3, wx + 34, wy + 28, GOLD, shadow=SHADOW)
     body += t
     col_x = (wx + 82, wx + 410)
-    row_y = [wy + 70 + i * 30 for i in range(5)]
+    row_y = [wy + 70 + i * 30 for i in range(ROWS)]
     slots = []
     for i, (name, color, _) in enumerate(ITEMS):
-        x, y = col_x[i // 5], row_y[i % 5]
+        x, y = col_x[i // ROWS], row_y[i % ROWS]
         slots.append((x, y))
         g = ["..K..", ".KcK.", "KcccK", ".KcK.", "..K.."]
         body += pixels(g, 3, x, y + 3, pal={"K": SHADOW, "c": color}, anchor_bottom=False)
         nt, _ = text(name, 3, x + 26, y, INK, shadow=SHADOW)
         body += nt
-    body += f'<rect x="{wx + 24}" y="{wy + 220}" width="{ww - 48}" height="3" fill="#8f9be8" opacity=".6"/>'
+    body += f'<rect x="{wx + 24}" y="{wy + 70 + ROWS * 30}" width="{ww - 48}" height="3" fill="#8f9be8" opacity=".6"/>'
 
     start, step = 3.0, 0.8
     cur_pts, hl_pts = [], []
@@ -542,15 +548,83 @@ def chest():
         if i == 0:
             spans.append((0, start))
         cls = tl.show(spans)
-        dt, dw = text(desc, 2, wx + 34, wy + 232, "#cfd5ff", shadow=SHADOW)
+        dt, dw = text(desc, 2, wx + 34, wy + 82 + ROWS * 30, "#cfd5ff", shadow=SHADOW)
         assert dw < ww - 60, desc
         body += f'<g class="{cls}"{"" if i == 0 else " opacity=\"0\""}>{dt}</g>'
 
     svg = svg_doc(W, H, body, "Inventory",
-                  "The hero opens a treasure chest. An inventory window lists the tools I build with: "
+                  "The hero opens a treasure chest. An inventory window lists my skills and tools: "
                   + ", ".join(n for n, _, _ in ITEMS) + ".",
                   defs=WINDOW_DEFS, style=tl.css())
     save("inventory.svg", svg)
+
+
+
+# =========================================================== achievement ===
+
+TROPHY = [
+    "..KKKKKKKKK..",
+    "KKKYYYYYWYKKK",
+    "KYKYYYYYWYKYK",
+    "KYKYYYYYYYKYK",
+    "KKKYYYYYYYKKK",
+    "..KoYYYYYYK..",
+    "...KoYYYYK...",
+    "....KKoKK....",
+    ".....KYK.....",
+    ".....KYK.....",
+    "...KKKKKKK...",
+    "...KoooooK...",
+    "...KKKKKKK...",
+]
+TROPHY_PAL = {"K": "#2a1840", "Y": "#ffd25e", "W": "#fff7d6", "o": "#c98a1e"}
+
+
+def achievement():
+    W, H, G = 1200, 186, 172
+    T = 10
+    tl = Timeline(T, "a")
+    px = 5
+    body = grass_line(W, G, 11)
+
+    # the hero walks in, cheers when the toast pops, then waits
+    hero = walker(tl, px, [(0, 1.8)], {"idle": [(1.8, 2.4), (4.8, T)], "victory": [(2.4, 4.8)]})
+    fade = tl.smooth([(9.3, (1,)), (9.6, (0,)), (9.99, (0,)), (10, (1,))], prop="opacity")
+    xs = [(0, -100), (1.8, 150), (T, 150)]
+    body += f'<g transform="translate(0 {G})"><g class="{fade}">' + mover(tl, xs, 150, hero) + "</g></g>"
+
+    # the toast
+    wx, wy, ww, wh = 320, 8, 860, 150
+    toast = window(wx, wy, ww, wh)
+    bob = ('<animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" '
+           'dur="0.8s" repeatCount="indefinite" calcMode="discrete"/>')
+    toast += (f'<g transform="translate({wx + 34} {wy + 34})"><g>{bob}'
+              f'{pixels(TROPHY, 6, 0, 0, pal=TROPHY_PAL, anchor_bottom=False)}</g></g>')
+    for i, (dx, dy) in enumerate(((-14, -12), (78, -6), (84, 66), (-16, 70))):
+        tw = tl.show([(2.6 + i * 0.35 + k * 1.4, 3.1 + i * 0.35 + k * 1.4) for k in range(5)])
+        x, y = wx + 34 + dx, wy + 34 + dy
+        toast += (f'<g class="{tw}" opacity="0"><path fill="#fff7d6" '
+                  f'd="M{x + 4} {y}h4v4h4v4h-4v4h-4v-4h-4v-4h4z"/></g>')
+    tx = wx + 150
+    lines = [
+        ("ACHIEVEMENT UNLOCKED!", 3, GOLD, wy + 26),
+        ("Paper presented at AIRoSIP 2026", 3, INK, wy + 62),
+        ("Indonesian Hoax News Detection Using Gradient Boosting", 2, "#cfd5ff", wy + 98),
+        ("with Local Interpretable Explanations", 2, "#cfd5ff", wy + 120),
+    ]
+    for s_, sc, col, y in lines:
+        t_, w_ = text(s_, sc, tx, y, col, shadow=SHADOW)
+        assert tx + w_ < wx + ww - 24, s_
+        toast += t_
+    pop = tl.smooth([(0, (-24, 0)), (2.0, (-24, 0)), (2.3, (0, 1)), (9.2, (0, 1)), (9.5, (-24, 0)), (T, (-24, 0))],
+                    fmt="translate(0px,{}px);opacity:{}")
+    body += f'<g class="{pop}">{toast}</g>'
+
+    svg = svg_doc(W, H, body, "Achievement unlocked",
+                  "A trophy pops up in an RPG window: Achievement unlocked! Paper presented at AIRoSIP 2026: "
+                  "Indonesian Hoax News Detection Using Gradient Boosting with Local Interpretable Explanations.",
+                  defs=WINDOW_DEFS, style=tl.css())
+    save("achievement.svg", svg)
 
 
 # ================================================================== camp ===
@@ -641,6 +715,7 @@ if __name__ == "__main__":
     print("Building scenes:")
     banner()
     dialog()
+    achievement()
     party()
     chest()
     camp()

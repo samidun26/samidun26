@@ -3,8 +3,40 @@
 </p>
 
 <p align="center">
-  <img src="assets/dialog.svg" width="100%" alt="RPG dialog box with a pixel portrait. samidun: Oh! A traveler. Welcome to my corner of GitHub. I build small game worlds that secretly teach real skills: Morse code, ear training, focus. And Mac &amp; iPhone apps that stay out of the way." />
+  <img src="assets/dialog.svg" width="100%" alt="RPG dialog box with a pixel portrait. samidun: Oh! A traveler. Welcome to my corner of GitHub. I'm a software &amp; UI/UX engineer at Taiwan Mobile. Computer Science at BINUS, now on my MBA there. I mix code with creative design to build things that feel good to use. Even little game worlds." />
 </p>
+
+<p align="center">
+  <a href="https://www.linkedin.com/in/dimasryptra/"><b>🔗 Connect on LinkedIn</b></a>
+</p>
+
+## 📜 Quest log
+
+Computer Science taught me to code. Digital Creative work taught me to design. These days I do both, so the people using what I build have a better time.
+
+**Guild: Taiwan Mobile** · Remote, Taipei
+
+| | Role | Type | When | What I do |
+| :-: | --- | --- | --- | --- |
+| 🛡️ | **Software Engineer** | Contract | Dec 2026 – now | Software design and front-end development. |
+| 🔍 | **Quality Assurance Tester** | Contract | Sep 2026 – now | QA automation and software quality. |
+| 🎨 | **UI/UX Engineer** | Full-time | Feb 2026 – now | Interfaces people enjoy using. |
+| 🧐 | **Code Reviewer** | Full-time | Feb 2026 – now | Reviewing JavaScript and React.js code. |
+| ⚛️ | **Frontend Developer** | Internship | Jun 2025 – Feb 2026 | Built React apps with robust API integration using TanStack Query: data fetching, caching and sync. |
+| ✏️ | **UI/UX Engineer** | Internship | Feb 2025 – Feb 2026 | Turned business needs and user requirements into user flows, wireframes and polished interfaces. |
+
+<p align="center">
+  <img src="assets/achievement.svg" width="100%" alt="The hero cheers as a trophy pops up in an RPG window. Achievement unlocked! Paper presented at AIRoSIP 2026: Indonesian Hoax News Detection Using Gradient Boosting with Local Interpretable Explanations." />
+</p>
+
+Our paper, *Indonesian Hoax News Detection Using Gradient Boosting with Local Interpretable Explanations*, was presented on August 6, 2026 at **AIRoSIP 2026**, the International Conference on AI, Robotics, Signal & Image Processing.
+
+## 🏫 Training grounds
+
+| | School | Study | When |
+| :-: | --- | --- | --- |
+| 📈 | **BINUS University** | Master of Business Administration, Business Administration and Management | Sep 2026 – Feb 2028 |
+| 💻 | **BINUS University** | Computer Science (Undergraduate) | Sep 2022 – Aug 2026 |
 
 ## ⚔️ Main quests
 
@@ -40,7 +72,7 @@ Apps and tools for the Mac, the iPhone and the people around me.
 | 🤖 | **[Gunpla Library](https://github.com/samidun26/gunpla-codex)**<br>[▶ Open](https://gunpla-codex-theta.vercel.app/) | A Gunpla kit catalog and personal collection tracker. | Supabase |
 
 <p align="center">
-  <img src="assets/inventory.svg" width="100%" alt="The hero opens a treasure chest. Inventory: Swift, SwiftUI, TypeScript, Three.js, Web Audio, Tone.js, Python, Supabase, Electron, Claude Code." />
+  <img src="assets/inventory.svg" width="100%" alt="The hero opens a treasure chest. Inventory: React.js, JavaScript, TypeScript, TanStack Query, CSS, UI/UX Design, QA Automation, Code Review, SwiftUI, Three.js, Web Audio, Python, Supabase, Claude Code." />
 </p>
 
 <p align="center">
