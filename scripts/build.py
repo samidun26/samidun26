@@ -10,7 +10,8 @@ import os
 import random
 
 from pixel import (BOSS, BOSS_PAL, BUBBLE_ALERT, CHARS, CHEST_OPEN, CHEST_SHUT, CRYSTAL,
-                   CURSOR, FLAME_A, FLAME_B, LOGS, PAL, PORTRAIT, PORTRAIT_BLINK, SLIME,
+                   CURSOR, FLAME_A, FLAME_B, LOGS, MACCA_PORTRAIT, MAGE_PAL, PAL, PORTRAIT,
+                   PORTRAIT_BLINK, SLIME,
                    WINDOW_DEFS, Timeline, outlined_text, pixels, svg_doc, text, text_width,
                    walk_intervals, window)
 
@@ -94,7 +95,7 @@ def banner():
     tl = Timeline(T, "b")
     rnd = random.Random(26)
     px = 6
-    HX, MX, BX = 540, 410, 280  # hero, mage and brawler battle positions
+    HX, MX, CX = 540, 410, 280  # you, Macca and the cat: battle positions
     KX = 830                    # the boss
     scenery = ""
 
@@ -232,24 +233,32 @@ def banner():
     action += damage("MISS", 10.65, HX - 120, G - 136, scale=3, color="#cfd5ff")
 
     # ------------------------------------------------------------- the party
-    bubble = pixels(BUBBLE_ALERT, 4, 52, -128)
     alert = tl.show([(4.6, 5.4)])
 
-    def member(char, x0, x_keys, y_keys, poses):
+    def member(char, x0, x_keys, y_keys, poses, head=128, extra=""):
         walk = poses.pop("walk")
         sprite = walker(tl, px, walk, poses, char=char)
-        inner = hopper(tl, y_keys, sprite) + f'<g class="{alert}" opacity="0">{bubble}</g>'
+        bubble = pixels(BUBBLE_ALERT, 4, 52, -head)
+        inner = hopper(tl, y_keys, sprite + extra) + f'<g class="{alert}" opacity="0">{bubble}</g>'
         return f'<g transform="translate(0 {G})">' + mover(tl, x_keys, x0, inner) + "</g>"
 
     off = 920
-    action += member("brawler", BX,
-                     [(0, BX - 650), (4, BX), (8.7, BX), (9.1, 720), (9.6, 720), (10.05, BX), (17, BX),
-                      (21.8, BX + off)],
-                     [(8.7, 0), (8.8, -70), (8.9, -100), (9.0, -80), (9.1, 0), (9.6, 0), (9.72, -80),
-                      (9.84, -100), (9.95, -70), (10.05, 0), (14.64, 0), (14.74, -14), (14.84, 0)],
+    heart = [".KK.KK.", "KRRKRRK", "KRRRRRK", ".KRRRK.", "..KRK..", "...K..."]
+    love = tl.smooth([(14.7, (0, 0)), (14.71, (0, 1)), (16.2, (-30, 1)), (16.6, (-40, 0))],
+                     fmt="translate(0px,{}px);opacity:{}")
+    purr = f'<g class="{love}" opacity="0">{pixels(heart, 5, 72, -80, pal=PAL)}</g>'
+    action += member("cat", CX,
+                     [(0, CX - 650), (4, CX), (8.7, CX), (9.1, 728), (9.6, 728), (10.05, CX), (17, CX),
+                      (21.8, CX + off)],
+                     [(8.7, 0), (8.8, -90), (8.9, -130), (9.0, -100), (9.1, 0), (9.6, 0), (9.72, -100),
+                      (9.84, -130), (9.95, -90), (10.05, 0), (14.64, 0), (14.74, -20), (14.84, 0),
+                      (15.2, 0), (15.3, -20), (15.4, 0)],
                      {"walk": [(0, 4), (17, 21.8)],
-                      "idle": [(4, 9.1), (9.6, 14.6), (16.8, 17), (21.8, 22)],
-                      "attack": [(9.1, 9.6)], "victory": [(14.6, 16.8)]})
+                      "idle": [(4, 8.7), (9.6, 14.6), (16.8, 17), (21.8, 22)],
+                      "attack": [(8.7, 9.6)], "victory": [(14.6, 16.8)]}, head=74, extra=purr)
+    # claw marks when the cat lands
+    claw = "".join(f'<path fill="#ffffff" d="M{KX + 20 + k * 22} {G - 100}l6 0l26 60l-6 0z"/>' for k in range(3))
+    action += f'<g class="{tl.show([(9.12, 9.38)])}" opacity="0">{claw}</g>'
     action += member("mage", MX,
                      [(0, MX - 650), (4, MX), (17, MX), (21.8, MX + off)],
                      [(14.62, 0), (14.72, -14), (14.82, 0)],
@@ -264,6 +273,13 @@ def banner():
                      {"walk": [(0, 4), (17, 21.8)],
                       "idle": [(4, 6), (6.8, 13.0), (13.7, 14.6), (16.8, 17), (21.8, 22)],
                       "attack": [(6.0, 6.8)], "victory": [(13.0, 13.7), (14.6, 16.8)]})
+
+    # ------------------------------------------------------ action labels
+    for words, a, b in (("samidun: Slash", 5.9, 6.9), ("Macca: Star Bolt", 7.2, 8.4),
+                        ("Black Cat: Pounce", 8.6, 9.7), ("BUG KING: Tackle", 10.25, 11.1)):
+        lt, lw = text(words, 2, 0, 0, INK, shadow=SHADOW)
+        action += (f'<g class="{tl.show([(a, b)])}" opacity="0">{window(22, 22, lw + 48, 52)}'
+                   f'<g transform="translate(46 42)">{lt}</g></g>')
 
     # ------------------------------------------------------------ starfall
     for i in range(8):
@@ -304,13 +320,16 @@ def banner():
                     f'fill="#ffffff" opacity=".35"/>' for _ in range(18))
     stripes = "".join(f'<path fill="#5a35b8" opacity=".35" d="M{x} {by + bh}l60 -{bh}h40l-60 {bh}z"/>'
                       for x in range(-60, W + 60, 140))
-    port = (f'<rect x="132" y="{by + 12}" width="128" height="128" fill="#0b0d26"/>'
-            f'<rect x="136" y="{by + 16}" width="120" height="120" fill="#e9edff"/>'
-            f'<rect x="140" y="{by + 20}" width="112" height="112" fill="#2b3a9e"/>'
-            f'{pixels(PORTRAIT, 7, 140, by + 20, anchor_bottom=False)}')
-    slide = tl.smooth([(11.5, (260,)), (11.72, (0,))], fmt="translate({}px,0px)")
-    t1, _ = text("SPECIAL ART", 3, 300, by + 30, "#cfc8ff", shadow=SHADOW)
-    t2, _ = outlined_text("STARFALL!", 8, 300, by + 66, GOLD, outline="#2a1840")
+    def frame(x, face, pal):
+        return (f'<rect x="{x - 8}" y="{by + 12}" width="128" height="128" fill="#0b0d26"/>'
+                f'<rect x="{x - 4}" y="{by + 16}" width="120" height="120" fill="#e9edff"/>'
+                f'<rect x="{x}" y="{by + 20}" width="112" height="112" fill="#2b3a9e"/>'
+                f'{pixels(face, 7, x, by + 20, anchor_bottom=False, pal=pal)}')
+    slide = tl.smooth([(11.5, (300,)), (11.72, (0,))], fmt="translate({}px,0px)")
+    slide2 = tl.smooth([(11.6, (300,)), (11.82, (0,))], fmt="translate({}px,0px)")
+    port = f'{frame(112, PORTRAIT, PAL)}</g><g class="{slide2}">{frame(252, MACCA_PORTRAIT, MAGE_PAL)}'
+    t1, _ = text("DUO ART: samidun + Macca", 3, 410, by + 30, "#cfc8ff", shadow=SHADOW)
+    t2, _ = outlined_text("STARFALL!", 8, 410, by + 66, GOLD, outline="#2a1840")
     band = tl.smooth([(11.39, (W, 0)), (11.4, (W, 1)), (11.6, (0, 1)), (12.8, (0, 1)), (13.0, (-W, 1)),
                       (13.01, (-W, 0))], fmt="translate({}px,0px);opacity:{}")
     cutin = (f'<g class="{band}" transform="translate({W} 0)" opacity="0">'
@@ -333,10 +352,10 @@ def banner():
              "@keyframes spd{from{transform:translateX(0)}to{transform:translateX(-1400px)}}"
              ".spd{animation:spd .45s linear infinite}")
     svg = svg_doc(W, H, body, "samidun",
-                  "Pixel-art night battle. Three original anime-style heroes, a swordsman in a red "
-                  "scarf, a pink-haired star mage and a green-haired brawler, fight a crowned purple "
-                  "slime called BUG KING. Each takes a turn, the hero calls down a special move named "
-                  "STARFALL for 9999 damage, and the party cheers VICTORY before walking on.",
+                  "Pixel-art night battle. samidun (a swordsman with black hair and glasses), Macca "
+                  "(a star mage with long black hair) and their black cat fight a crowned purple slime "
+                  "called BUG KING. Each takes a turn, the two call down a duo special named STARFALL "
+                  "for 9999 damage, and the party cheers VICTORY before walking on.",
                   defs=defs + WINDOW_DEFS, style=tl.css(extra))
     save("banner.svg", svg)
 
@@ -405,7 +424,7 @@ def party():
     body = grass_line(W, G, 3)
     walk = [(0, 4.0), (6.6, 11.0)]
     still = lambda: {"idle": [(4.0, 6.6), (11.0, 12)]}
-    for char, x in (("brawler", 300), ("mage", 400), ("hero", 510)):
+    for char, x in (("cat", 300), ("mage", 400), ("hero", 510)):
         sprite = walker(tl, px, walk, still(), char=char)
         xs = [(0, x - 650), (4.0, x), (6.6, x), (11.0, x + 1000), (12, x + 1000)]
         body += f'<g transform="translate(0 {G})">' + mover(tl, xs, x, sprite) + "</g>"
@@ -439,7 +458,7 @@ def party():
              f'<g transform="translate({640 + 24} {34 + 22})">{mt}</g></g>')
     extra = ".org-c{transform-box:fill-box;transform-origin:50% 50%}"
     svg = svg_doc(W, H, body, "BUG joined your party",
-                  "The three heroes walk across the page with the purple slime BUG hopping behind. "
+                  "samidun, Macca and the black cat walk across the page with the purple slime BUG hopping behind. "
                   "They stop, a heart pops up, and a window says: BUG joined your party!",
                   defs=WINDOW_DEFS, style=tl.css(extra))
     save("party.svg", svg)
@@ -552,14 +571,11 @@ def camp():
             "KnNNNnNNNNNnNNNNnNNNNNnNNNNnNNNNnK", "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK"]
     body += pixels(seat, 5, 130, G)
 
-    pal_b, sp_b = CHARS["brawler"]
+    pal_c, sp_c = CHARS["cat"]
     pal_h, sp_h = CHARS["hero"]
     pal_m, sp_m = CHARS["mage"]
-    # the brawler is fast asleep
-    brawl_sleep = [r for r in sp_b["sit"]]
-    brawl_sleep = [row[:10] + ("SS" if i == 5 else ("KK" if i == 6 else row[10:12])) + row[12:]
-                   for i, row in enumerate(brawl_sleep)]
-    body += f'<g transform="translate(140 {G - 20})">{pixels(brawl_sleep, px, pal=pal_b)}</g>'
+    # the cat is curled up asleep on the log
+    body += f'<g transform="translate(140 {G - 20})">{pixels(sp_c["sit"], px, pal=pal_c)}</g>'
     # the hero nods off
     awake = tl.show([(0, 3.5)])
     asleep = tl.show([(3.5, 10)])
@@ -572,11 +588,12 @@ def camp():
     body += pixels(["KKKKKKKKKKKKKKKK", "KNNNNNNNNNNNNNNK", "KKKKKKKKKKKKKKKK"], 5, 470, G)
 
     # Zzz
-    for i, (x, d) in enumerate(((212, 0.2), (212, 1.9), (322, 4.0), (322, 5.6), (322, 7.2))):
+    for i, (x, d) in enumerate(((216, 0.2), (216, 1.9), (322, 4.0), (322, 5.6), (322, 7.2))):
         z = tl.smooth([(d, (0, 0, 0)), (d + 0.05, (0, 0, 1)), (d + 1.8, (24, -46, 0))],
                       fmt="translate({}px,{}px);opacity:{}")
         zt, _ = text("z" if i % 2 == 0 else "Z", 3 if i % 2 == 0 else 4, 0, 0, "#cfd5ff", shadow=SHADOW)
-        body += f'<g transform="translate({x} {G - 132})"><g class="{z}" opacity="0">{zt}</g></g>'
+        zy = G - 100 if x < 300 else G - 132
+        body += f'<g transform="translate({x} {zy})"><g class="{z}" opacity="0">{zt}</g></g>'
 
     # campfire
     body += pixels(LOGS, 5, 395, G)
@@ -612,8 +629,8 @@ def camp():
              "@keyframes cg{0%{opacity:.6}50%{opacity:1}}.cg{animation:cg 2.4s ease-in-out infinite alternate}"
              "@keyframes blk{0%{opacity:1}50%{opacity:.2}}.blk{animation:blk 1s step-end infinite}")
     svg = svg_doc(W, H, body, "Save point",
-                  "The party rests around a campfire next to a floating save crystal: the brawler "
-                  "asleep, the hero dozing off, the mage keeping watch. A window says: SAVE POINT. "
+                  "The party rests around a campfire next to a floating save crystal: the black cat "
+                  "curled up asleep, samidun dozing off, Macca keeping watch. A window says: SAVE POINT. "
                   "Thanks for visiting, traveler. Your progress has been saved. Press star to continue.",
                   defs=defs, style=tl.css(extra))
     save("savepoint.svg", svg)
